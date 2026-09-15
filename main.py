@@ -1,4 +1,3 @@
-import math
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
@@ -86,7 +85,10 @@ def morning_bias(df: pd.DataFrame) -> str:
     return "WAIT"
 
 
-def money(value: float) -> str:
+def money(value: float, signed: bool = False) -> str:
+    if signed:
+        sign = "+" if value >= 0 else "−"
+        return f"{sign}${abs(value):,.2f}"
     return f"${value:,.2f}"
 
 
@@ -123,42 +125,28 @@ top1.metric("Contracts", CONTRACTS)
 top2.metric("Minimum ATR", f"{MIN_ATR:.2f}")
 top3.metric("Maximum ATR", f"{MAX_ATR:.2f}")
 
-left, right = st.columns(2)
-with left:
-    entry = st.number_input("10:00 entry price", min_value=0.0, value=0.0, step=0.25, format="%.2f")
-with right:
-    atr = st.number_input("Locked ATR(14) through 9:59", min_value=0.0, value=0.0, step=0.01, format="%.2f")
+atr = st.number_input(
+    "Locked ATR(14) through 9:59",
+    min_value=0.0,
+    value=0.0,
+    step=0.01,
+    format="%.2f",
+)
 
-valid = MIN_ATR <= atr <= MAX_ATR and atr > 0 and bias in ("LONG", "SHORT") and entry > 0
+valid = MIN_ATR <= atr <= MAX_ATR and atr > 0 and bias in ("LONG", "SHORT")
 stop_distance = STOP_ATR_MULTIPLE * atr
 target_distance = TARGET_ATR_MULTIPLE * atr
 risk = stop_distance * POINT_VALUE * CONTRACTS
 reward = target_distance * POINT_VALUE * CONTRACTS
-
-if bias == "LONG":
-    stop = entry - stop_distance
-    breakeven_trigger = entry + stop_distance
-    target = entry + target_distance
-elif bias == "SHORT":
-    stop = entry + stop_distance
-    breakeven_trigger = entry - stop_distance
-    target = entry - target_distance
-else:
-    stop = breakeven_trigger = target = math.nan
+breakeven_trigger_dollars = risk
 
 status = "TRADE" if valid else "WAIT"
 st.subheader(status)
 
-r1, r2, r3, r4 = st.columns(4)
-r1.metric("Stop price", f"{stop:,.2f}" if math.isfinite(stop) else "—")
-r2.metric("Breakeven at +1R", f"{breakeven_trigger:,.2f}" if math.isfinite(breakeven_trigger) else "—")
-r3.metric("3R target", f"{target:,.2f}" if math.isfinite(target) else "—")
-r4.metric("Planned risk", money(risk))
-
-p1, p2, p3 = st.columns(3)
-p1.metric("Stop distance", f"{stop_distance:.2f} pts")
-p2.metric("Target distance", f"{target_distance:.2f} pts")
-p3.metric("Planned reward", money(reward))
+r1, r2, r3 = st.columns(3)
+r1.metric("Take profit", money(reward, signed=True))
+r2.metric("Stop loss", money(-risk, signed=True))
+r3.metric("Move stop to breakeven at", money(breakeven_trigger_dollars, signed=True))
 
 if atr > MAX_ATR:
     st.error(f"WAIT — ATR exceeds {MAX_ATR:.2f}; planned risk is above {money(MAX_RISK)}.")
