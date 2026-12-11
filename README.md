@@ -111,11 +111,11 @@ The published app is available at [mainpy-om9wfdxwdwsbyzj3bv8ckc.streamlit.app](
 
 ## Development plan
 
-1. Add an entry-price input and display direction-aware stop, target, and breakeven price levels while preserving the existing strategy defaults.
-2. Add unit tests for ATR bounds, risk/target arithmetic, and LONG/SHORT price calculations.
-3. Improve market-data freshness and continuity checks, and make feed failures visible to the user.
-4. Package the backtesting data and methodology needed to reproduce the ATR-stop comparison and validate the opening-bias filter.
-5. Consider configurable position size and risk parameters only after preserving the current strategy as a clear default.
+1. Add an entry-price input and display direction-aware stop, target, and breakeven price levels while preserving the existing strategy rules.
+2. Make the ATR(14) input and MNQ contract count configurable. Automatically recalculate the stop and target distances, modeled dollar risk and target value, 1R breakeven threshold, maximum ATR permitted under the $450 risk cap, and TRADE/WAIT result from the selected inputs and the existing strategy multiples.
+3. Add unit tests for ATR bounds, configurable sizing, risk/target arithmetic, and LONG/SHORT price calculations.
+4. Improve market-data freshness and continuity checks, and make feed failures visible to the user.
+5. Package the backtesting data and methodology needed to reproduce the ATR-stop comparison and validate the opening-bias filter.
 
 ## Disclaimer
 
