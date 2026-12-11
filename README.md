@@ -33,8 +33,8 @@ For an ATR value (A):
 
 - **Stop distance:** (0.75A) points
 - **Target distance:** (2.25A) points
-- **Modeled stop risk:** (0.75A 	imes $2 	imes 8 = $12A)
-- **Modeled target value:** (2.25A 	imes $2 	imes 8 = $36A)
+- **Modeled stop risk:** (0.75A 	times $2 	times 8 = $12A)
+- **Modeled target value:** (2.25A 	times $2 	times 8 = $36A)
 - **1R breakeven threshold:** ($12A)
 - **Maximum ATR at the configured risk cap:** ($450 / $12 = 37.50) points
 
